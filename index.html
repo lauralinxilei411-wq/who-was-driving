@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Who Was Driving?</title>
+  <meta name="description" content="A 4-minute interactive story about responsibility and self-driving cars.">
+  <meta name="theme-color" content="#0b1324">
+
+  <!-- Link previews (Reddit, Instagram, iMessage, etc.) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Who Was Driving?">
+  <meta property="og:description" content="A 4-minute interactive story about responsibility and self-driving cars.">
+  <meta property="og:image" content="https://lauralinxilei411-wq.github.io/who-was-driving/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+  <button id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Sound off. Tap to turn sound on." title="Sound">
+    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="fade" aria-hidden="true"></div>
+
+  <main id="app">
+
+    <!-- SCREEN 0: Title -->
+    <section class="screen title-screen" id="s0">
+      <div class="title-glow" aria-hidden="true"><span></span><span></span></div>
+      <div class="title-road" aria-hidden="true"></div>
+      <div class="title-text">
+        <h1>Who Was Driving?</h1>
+        <p class="subtitle">A 4-minute interactive story about responsibility and self-driving cars.</p>
+        <button class="btn primary" data-next>Start</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 1: First verdict -->
+    <section class="screen" id="s1">
+      <div class="news">
+        <span class="news-tag">NEWS ALERT</span>
+        <p>A self-driving test car hit and killed a pedestrian last night. Police say the safety driver was distracted.</p>
+      </div>
+      <p class="lead">Who is responsible? Split 100% between them.</p>
+      <div class="sliders" data-set="firstVerdict"></div>
+      <button class="btn primary" data-save="firstVerdict">Lock in my answer</button>
+    </section>
+
+    <!-- SCREEN 2: Briefing -->
+    <section class="screen" id="s2">
+      <h2>Now you are that safety driver.</h2>
+      <p class="prose">It's 10 p.m., hour 5 of your 6-hour shift. The car drives itself. Your only job: watch the road. If the car alerts you, press BRAKE (or the spacebar) right away.</p>
+      <button class="btn primary" data-next>Start driving</button>
+    </section>
+
+    <!-- SCREEN 3 + 4: The drive and the alert -->
+    <section class="screen drive-screen" id="s3">
+      <div class="topline mono">You: safety driver · 10 p.m. · Hour 5 of 6 · 40 mph</div>
+      <div class="dash">
+        <span class="pill mono"><i class="dot ok"></i>Self-driving: ON</span>
+        <span class="pill mono" id="dash1">All clear</span>
+      </div>
+      <div class="drive">
+        <div class="road" id="road1">
+          <div class="lane"></div>
+          <div class="beams" aria-hidden="true"></div>
+          <div class="ped hidden" aria-hidden="true"></div>
+          <div class="car" aria-hidden="true"></div>
+          <div class="night" aria-hidden="true"></div>
+        </div>
+        <div class="phone">
+          <div class="phone-status"><span>10:00</span><span class="phone-title">Your phone</span></div>
+          <div class="notifs" id="notifs"></div>
+        </div>
+      </div>
+
+      <div class="modal hidden" id="msg-modal">
+        <div class="modal-box">
+          <b id="msg-from"></b>
+          <p id="msg-text"></p>
+          <button class="btn" id="msg-close">Close</button>
+        </div>
+      </div>
+
+      <div class="alert hidden" id="takeover">
+        <div class="alert-title mono">TAKE OVER</div>
+        <div class="timerbar"><div id="takeover-fill"></div></div>
+        <button class="brake" id="brake1">BRAKE</button>
+        <p class="small">or press the spacebar</p>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: What just happened -->
+    <section class="screen" id="s5">
+      <p class="r big" id="react-line"></p>
+      <p class="r prose">To stop in time, you would have needed to react in under 0.2 seconds.</p>
+      <div class="r report">
+        <p>Police report: The safety driver failed to watch the road. The driver is primarily responsible.</p>
+      </div>
+      <p class="r big">The driver acted last. But was she the only one who could have prevented it?</p>
+      <p class="r prose">You only saw the last 1.5 seconds. Let's look at what happened before that.</p>
+      <button class="r btn primary rewind-btn" data-next><span aria-hidden="true">◀◀</span> Rewind</button>
+    </section>
+
+    <!-- SCREEN 6: Evidence 1 – the car's log -->
+    <section class="screen" id="s6">
+      <div class="rewind" id="rewind" aria-label="Rewinding">
+        <div class="rewind-road"></div>
+        <div class="rewind-lines"></div>
+        <div class="rewind-label mono">◀◀ REWIND</div>
+      </div>
+      <p class="r label">EVIDENCE 1 OF 3: THE CAR'S LOG</p>
+      <div class="r terminal">
+        <div class="term-bar mono"><i></i><i></i><i></i><span>ridenow-av07 · perception.log</span></div>
+        <div class="term-body mono">
+          <div class="r row"><span class="ts">22:04:11.000</span><span class="t">−4.0 s</span><span>"Unknown object"</span></div>
+          <div class="r row"><span class="ts">22:04:12.000</span><span class="t">−3.0 s</span><span>"Vehicle?"</span></div>
+          <div class="r row"><span class="ts">22:04:12.800</span><span class="t">−2.2 s</span><span>"Bicycle?"</span></div>
+          <div class="r row last"><span class="ts">22:04:13.500</span><span class="t">−1.5 s</span><span>"Alert driver"</span></div>
+        </div>
+      </div>
+      <p class="r prose">The car saw her 4 seconds before impact. It spent 2.5 seconds deciding what she was. It never told you what it saw.</p>
+      <p class="r highlight">You had 1.5 seconds. The system had 4.</p>
+      <button class="r btn primary" data-next>Next</button>
+    </section>
+
+    <!-- SCREEN 7: Manager choice -->
+    <section class="screen" id="s7">
+      <p class="label">YOUR CHOICE AS A MANAGER</p>
+      <p class="prose">Go back a few months. You are a RideNow safety manager.</p>
+      <p class="prose">Riders keep complaining that the car slams on the brakes for things that aren't there, like plastic bags. Your boss wants it fixed before tomorrow's launch.</p>
+      <div class="question-card c-managers"><b>Turn off automatic emergency braking? Safety drivers will handle emergencies.</b></div>
+      <div class="choice-row" id="choice-row">
+        <button class="btn" data-choice="yes">Turn it off</button>
+        <button class="btn" data-choice="no">Keep it on</button>
+      </div>
+      <div class="hidden stack" id="choice-result">
+        <p class="big" id="choice-text"></p>
+        <p class="prose">That is why, in your crash, the car never braked on its own.</p>
+        <button class="btn primary" data-next>Next</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 8: Evidence 2 – meeting note -->
+    <section class="screen" id="s8">
+      <p class="label">EVIDENCE 2 OF 3: THE MEETING NOTE</p>
+      <article class="memo">
+        <header class="memo-head">
+          <span class="memo-brand">RideNow</span>
+          <span class="memo-meta">Meeting notes · Test fleet setup<br>Tuesday, March 4</span>
+        </header>
+        <div class="memo-label">Decision</div>
+        <p class="memo-body">Emergency braking: OFF. Safety drivers will handle emergencies.</p>
+      </article>
+      <p class="prose">So the whole safety plan depended on one tired person reacting in 1.5 seconds, five hours into a shift.</p>
+      <button class="btn primary" data-next>Next</button>
+    </section>
+
+    <!-- SCREEN 9: Evidence 3 – engineers' message -->
+    <section class="screen" id="s9">
+      <p class="label">EVIDENCE 3 OF 3: THE ENGINEERS' MESSAGE</p>
+      <div class="chat">
+        <div class="chat-head"># perception-team <span>RideNow engineering team chat</span></div>
+        <div class="msg">
+          <div class="avatar" aria-hidden="true">JV</div>
+          <div>
+            <div class="msg-meta"><b>Jordan Vale</b><span>Perception engineer · 4:52 PM</span></div>
+            <div class="bubble">Night pedestrian detection is still weak. Fix in next update. Leave it out of the driver manual for now.</div>
+          </div>
+        </div>
+      </div>
+      <p class="prose">No one told you the system was weak at night. If you had known, would you have watched the road differently?</p>
+      <button class="btn primary" data-next>What if things were different?</button>
+    </section>
+
+    <!-- SCREEN 10: Second test -->
+    <section class="screen drive-screen" id="s10">
+      <p class="label">SECOND TEST</p>
+      <p class="prose" id="t2-intro">Same road. Same you. But this time, emergency braking is on, and the car tells you what it sees.</p>
+      <button class="btn primary" id="t2-start">Start the second drive</button>
+
+      <div class="hidden stack" id="t2-drive">
+        <div class="dash">
+          <span class="pill mono"><i class="dot ok"></i>Self-driving: ON</span>
+          <span class="pill mono"><i class="dot ok"></i>Emergency braking: ON</span>
+        </div>
+        <div class="drive">
+          <div class="road" id="road2">
+            <div class="lane"></div>
+            <div class="beams" aria-hidden="true"></div>
+            <div class="ped hidden" aria-hidden="true"><span class="detect mono"></span></div>
+            <div class="car" aria-hidden="true"></div>
+            <div class="night" aria-hidden="true"></div>
+          </div>
+          <div class="sys-panel">
+            <div class="sys-idle mono">System monitoring the road…</div>
+            <div class="alert2 hidden" id="alert2">
+              <div class="alert2-title mono">Pedestrian ahead – low confidence</div>
+              <div class="small mono" id="alert2-status">Car is slowing down · Impact in 6.0 s</div>
+              <button class="brake" id="brake2">BRAKE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hidden stack" id="t2-result">
+        <p class="big" id="t2-stopped">You stopped in time.</p>
+        <p class="prose">Nothing about you changed. The conditions changed, and other people set those conditions.</p>
+        <button class="btn primary" data-next>Next</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 10b: Two different questions -->
+    <section class="screen" id="s10b">
+      <h2>Two different questions</h2>
+      <div class="two-col">
+        <div class="col">
+          <div class="r col-group">
+            <div class="col-head">Who acted last?</div>
+            <div class="q-row c-driver"><span class="check">✓</span><span>The safety driver</span></div>
+            <div class="q-row off"><span class="check"></span><span>The engineers</span></div>
+            <div class="q-row off"><span class="check"></span><span>The managers</span></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="r col-head">Who could have prevented it?</div>
+          <div class="r q-row c-driver"><span class="check">✓</span><span>The safety driver<small>by watching the road every second</small></span></div>
+          <div class="r q-row c-engineers"><span class="check">✓</span><span>The engineers<small>by fixing night detection or warning drivers</small></span></div>
+          <div class="r q-row c-managers"><span class="check">✓</span><span>The managers<small>by keeping emergency braking on</small></span></div>
+        </div>
+      </div>
+      <p class="r prose">The police report only asked the first question. Responsibility needs the second one too.</p>
+      <button class="r btn primary" data-next>How much responsibility does each one have?</button>
+    </section>
+
+    <!-- SCREEN 11: Three questions (interactive) -->
+    <section class="screen" id="s11">
+      <p class="prose">One way to judge responsibility is to ask three questions about each party: What did they know? What could they change? What duty did they fail?</p>
+      <div class="pq" id="pq">
+        <div class="pq-head"><b id="pq-name"></b><span class="small" id="pq-step"></span></div>
+        <div id="pq-ask">
+          <p class="small" id="pq-qnum"></p>
+          <p class="big" id="pq-question"></p>
+          <div class="choice-row">
+            <button class="btn" data-yn="Yes">Yes</button>
+            <button class="btn" data-yn="No">No</button>
+          </div>
+        </div>
+        <div class="hidden" id="pq-result">
+          <div id="pq-rows"></div>
+          <div class="meter-wrap">
+            <div class="small">Responsibility meter: knew the risk + could change it + didn't act</div>
+            <div class="meter"><div id="pq-meter"></div></div>
+          </div>
+          <button class="btn primary" id="pq-next"></button>
+        </div>
+      </div>
+      <p class="small">This is about moral responsibility, not a legal verdict.</p>
+    </section>
+
+    <!-- SCREEN 12: Second verdict -->
+    <section class="screen" id="s12">
+      <p class="lead">Who is responsible? Split 100% between them.</p>
+      <div class="sliders" data-set="secondVerdict"></div>
+      <button class="btn primary" data-save="secondVerdict">See my results</button>
+    </section>
+
+    <!-- SCREEN 13: Ending -->
+    <section class="screen" id="s13">
+      <p class="big" id="shift-line"></p>
+      <p class="label">YOUR ANSWERS: BEFORE AND AFTER</p>
+      <div id="bars"></div>
+      <p class="prose" id="messages-line"></p>
+      <p class="closing">The driver decided last. But they weren't the only one who could have stopped it.</p>
+      <details>
+        <summary>Read the real cases</summary>
+        <div class="cases">
+          <div class="case">
+            <p><b>Uber, Tempe, Arizona (2018)</b></p>
+            <p>On March 18, 2018, at about 10 p.m., an Uber self-driving test SUV struck and killed Elaine Herzberg as she crossed a road in Tempe, Arizona. Federal investigators (the NTSB) found that the system detected her 5.6 seconds before impact but could not decide what she was. Uber had switched off the car's built-in emergency braking and relied on the safety driver to step in.</p>
+            <p>The NTSB said the main cause was the safety driver, who was distracted by her phone. It also blamed Uber's "inadequate safety culture" and named the pedestrian's drug impairment as a factor. Prosecutors did not charge Uber. In 2023 the safety driver, Rafaela Vasquez, pleaded guilty to endangerment and got three years of probation.</p>
+            <p><i>How this story differs:</i> RideNow is fictional. The real car saw Herzberg 5.6 seconds before impact, not 4. It decided it needed to brake 1.3 seconds before impact, not 1.5. The engineers' chat message in this story is invented. It stands for the NTSB finding that Uber's system was not designed to recognize pedestrians crossing outside a crosswalk.</p>
+            <ul class="sources">
+              <li>National Transportation Safety Board. <a href="https://ntsb.gov/investigations/accidentreports/reports/har1903.pdf" target="_blank" rel="noopener"><i>Collision Between Vehicle Controlled by Developmental Automated Driving System and Pedestrian, Tempe, Arizona, March 18, 2018</i></a>. Highway Accident Report NTSB/HAR-19/03, 19 Nov. 2019.</li>
+              <li>National Transportation Safety Board. <a href="https://www.ntsb.gov/investigations/Pages/HWY18MH010.aspx" target="_blank" rel="noopener">Investigation HWY18MH010 (summary page)</a>.</li>
+              <li>NPR. <a href="https://www.npr.org/sections/thetwo-way/2018/05/24/614200117/ntsb-uber-self-driving-car-had-disabled-emergency-brake-system-before-fatal-cras" target="_blank" rel="noopener">"NTSB: Uber Self-Driving Car Had Disabled Emergency Brake System Before Fatal Crash."</a> 24 May 2018.</li>
+              <li>NPR. <a href="https://www.npr.org/2023/07/28/1190866476/autonomous-uber-backup-driver-pleads-guilty-death" target="_blank" rel="noopener">"Backup Driver of an Autonomous Uber Pleads Guilty to Endangerment in Pedestrian Death."</a> 28 July 2023.</li>
+            </ul>
+          </div>
+          <div class="case">
+            <p><b>Benavides v. Tesla (2025)</b></p>
+            <p>In April 2019, in Key Largo, Florida, a Tesla Model S using Autopilot ran through a stop sign and a stop light and crashed into a parked car. It struck a young couple standing beside the car. Naibel Benavides Leon, 22, was killed and her boyfriend, Dillon Angulo, was badly hurt. The driver said he had dropped his phone and was reaching for it, and that he thought the car would handle the road.</p>
+            <p>In August 2025, a federal jury in Miami found the driver about two-thirds responsible and Tesla about one-third responsible. It ordered Tesla to pay about $243 million. Axios called it the first time Tesla had been held partly liable for misuse of Autopilot. Tesla called the verdict wrong and said it would appeal.</p>
+            <ul class="sources">
+              <li>NPR. <a href="https://npr.org/2025/08/02/nx-s1-5490930/tesla-autopilot-crash-jury-240-million-florida" target="_blank" rel="noopener">"A Jury Orders Tesla to Pay More Than $240 Million in Autopilot Crash."</a> 2 Aug. 2025.</li>
+              <li>WPLG Local 10. <a href="https://local10.com/news/local/2025/08/01/in-300m-verdict-miami-federal-jury-finds-tesla-partly-liable-in-autopilot-crash-suit" target="_blank" rel="noopener">"Miami Federal Jury Orders Tesla to Pay More Than $240 Million in Autopilot Crash Case."</a> 1 Aug. 2025.</li>
+              <li>Axios. <a href="https://www.axios.com/2025/08/01/tesla-crash-autopilot-jury-florida" target="_blank" rel="noopener">"Tesla Ordered to Pay Millions over Deadly Autopilot Crash."</a> 1 Aug. 2025.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+      <a class="about-link" href="about.html">About this project →</a>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
