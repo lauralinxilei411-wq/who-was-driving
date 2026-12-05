@@ -68,9 +68,10 @@
     <!-- SCREEN 3 + 4: The drive and the alert -->
     <section class="screen drive-screen" id="s3">
       <div class="topline mono">You: safety driver · 10 p.m. · Hour 5 of 6 · 40 mph</div>
-      <div class="dash">
-        <span class="pill mono"><i class="dot ok"></i>Self-driving: ON</span>
-        <span class="pill mono" id="dash1">All clear</span>
+      <div class="cluster" id="cluster1">
+        <div class="speed"><b id="speed1">40</b><span>mph</span></div>
+        <svg class="wheel" viewBox="0 0 24 24" role="img" aria-label="Automated driving on"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M3.2 11.6h6.2M14.6 11.6h6.2M12 14.8v6.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div class="viz" id="viz1" aria-hidden="true"><div class="viz-lanes"></div><div class="viz-ego"></div><div class="viz-obj hidden"><span></span></div></div>
       </div>
       <div class="drive">
         <div class="road" id="road1">
@@ -95,7 +96,10 @@
       </div>
 
       <div class="alert hidden" id="takeover">
-        <div class="alert-title mono">TAKE OVER</div>
+        <div class="tor-banner">
+          <svg class="tor-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="15" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="24" cy="25" r="4" fill="currentColor"/><path d="M9.5 24h10M28.5 24h10M24 29v11" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="12" cy="15" rx="5.5" ry="8.5" fill="currentColor" stroke="#ef4d4d" stroke-width="2.2" transform="rotate(-40 12 15)"/><ellipse cx="36" cy="15" rx="5.5" ry="8.5" fill="currentColor" stroke="#ef4d4d" stroke-width="2.2" transform="rotate(40 36 15)"/></svg>
+          <span class="alert-title">TAKE OVER IMMEDIATELY</span>
+        </div>
         <div class="timerbar"><div id="takeover-fill"></div></div>
         <button class="brake" id="brake1">BRAKE</button>
         <p class="small">or press the spacebar</p>
@@ -105,12 +109,13 @@
     <!-- SCREEN 5: What just happened -->
     <section class="screen" id="s5">
       <p class="r big" id="react-line"></p>
-      <p class="r prose">To stop in time, you would have needed to react in under 0.2 seconds.</p>
+      <p class="r prose">To stop in time, you would have needed to react in under 0.2 seconds, faster than almost any human can.</p>
+      <p class="r prose">Real Level 3 self-driving systems are required to give drivers at least 10 seconds to take over. You got about one.</p>
       <div class="r report">
         <p>Police report: The safety driver failed to watch the road. The driver is primarily responsible.</p>
       </div>
       <p class="r big">The driver acted last. But was she the only one who could have prevented it?</p>
-      <p class="r prose">You only saw the last 1.5 seconds. Let's look at what happened before that.</p>
+      <p class="r prose">You only saw the last 1.2 seconds. Let's look at what happened before that.</p>
       <button class="r btn primary rewind-btn" data-next><span aria-hidden="true">◀◀</span> Rewind</button>
     </section>
 
@@ -125,14 +130,15 @@
       <div class="r terminal">
         <div class="term-bar mono"><i></i><i></i><i></i><span>ridenow-av07 · perception.log</span></div>
         <div class="term-body mono">
-          <div class="r row"><span class="ts">22:04:11.000</span><span class="t">−4.0 s</span><span>"Unknown object"</span></div>
-          <div class="r row"><span class="ts">22:04:12.000</span><span class="t">−3.0 s</span><span>"Vehicle?"</span></div>
-          <div class="r row"><span class="ts">22:04:12.800</span><span class="t">−2.2 s</span><span>"Bicycle?"</span></div>
-          <div class="r row last"><span class="ts">22:04:13.500</span><span class="t">−1.5 s</span><span>"Alert driver"</span></div>
+          <div class="r row"><span class="ts">22:04:09.400</span><span class="t">−5.6 s</span><span>"Object detected: Unknown"</span></div>
+          <div class="r row"><span class="ts">22:04:11.000</span><span class="t">−4.0 s</span><span>"Reclassified: Vehicle"</span></div>
+          <div class="r row"><span class="ts">22:04:12.400</span><span class="t">−2.6 s</span><span>"Reclassified: Bicycle"</span></div>
+          <div class="r row warn"><span class="ts">22:04:13.800</span><span class="t">−1.2 s</span><span>"Collision imminent. Emergency braking: disabled"</span></div>
+          <div class="r row last"><span class="ts">22:04:13.800</span><span class="t">−1.2 s</span><span>"Alert driver"</span></div>
         </div>
       </div>
-      <p class="r prose">The car saw her 4 seconds before impact. It spent 2.5 seconds deciding what she was. It never told you what it saw.</p>
-      <p class="r highlight">You had 1.5 seconds. The system had 4.</p>
+      <p class="r prose">The car saw her 5.6 seconds before impact. It never figured out what she was, and it never told you what it saw.</p>
+      <p class="r highlight">You had about a second. The system had almost six.</p>
       <button class="r btn primary" data-next>Next</button>
     </section>
 
@@ -164,7 +170,7 @@
         <div class="memo-label">Decision</div>
         <p class="memo-body">Emergency braking: OFF. Safety drivers will handle emergencies.</p>
       </article>
-      <p class="prose">So the whole safety plan depended on one tired person reacting in 1.5 seconds, five hours into a shift.</p>
+      <p class="prose">So the whole safety plan depended on one tired person reacting in about 1.2 seconds, five hours into a shift.</p>
       <button class="btn primary" data-next>Next</button>
     </section>
 
@@ -192,10 +198,12 @@
       <button class="btn primary" id="t2-start">Start the second drive</button>
 
       <div class="hidden stack" id="t2-drive">
-        <div class="dash">
-          <span class="pill mono"><i class="dot ok"></i>Self-driving: ON</span>
-          <span class="pill mono"><i class="dot ok"></i>Emergency braking: ON</span>
-        </div>
+        <div class="cluster" id="cluster2">
+        <div class="speed"><b id="speed2">40</b><span>mph</span></div>
+        <svg class="wheel" viewBox="0 0 24 24" role="img" aria-label="Automated driving on"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M3.2 11.6h6.2M14.6 11.6h6.2M12 14.8v6.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div class="viz" id="viz2" aria-hidden="true"><div class="viz-lanes"></div><div class="viz-ego"></div><div class="viz-obj hidden"><span></span></div></div>
+        <span class="pill mono"><i class="dot ok"></i>Emergency braking: ON</span>
+      </div>
         <div class="drive">
           <div class="road" id="road2">
             <div class="lane"></div>
@@ -289,9 +297,7 @@
         <div class="cases">
           <div class="case">
             <p><b>Uber, Tempe, Arizona (2018)</b></p>
-            <p>On March 18, 2018, at about 10 p.m., an Uber self-driving test SUV struck and killed Elaine Herzberg as she crossed a road in Tempe, Arizona. Federal investigators (the NTSB) found that the system detected her 5.6 seconds before impact but could not decide what she was. Uber had switched off the car's built-in emergency braking and relied on the safety driver to step in.</p>
-            <p>The NTSB said the main cause was the safety driver, who was distracted by her phone. It also blamed Uber's "inadequate safety culture" and named the pedestrian's drug impairment as a factor. Prosecutors did not charge Uber. In 2023 the safety driver, Rafaela Vasquez, pleaded guilty to endangerment and got three years of probation.</p>
-            <p><i>How this story differs:</i> RideNow is fictional. The real car saw Herzberg 5.6 seconds before impact, not 4. It decided it needed to brake 1.3 seconds before impact, not 1.5. The engineers' chat message in this story is invented. It stands for the NTSB finding that Uber's system was not designed to recognize pedestrians crossing outside a crosswalk.</p>
+            <p>In March 2018, an Uber test vehicle in Tempe, Arizona, detected a pedestrian 5.6 seconds before impact but kept misclassifying her. Uber had disabled emergency braking. The safety driver, who had been watching her phone, steered 0.02 seconds before impact. The <a href="https://www.ntsb.gov/investigations/pages/hwy18mh010.aspx" target="_blank" rel="noopener">NTSB</a> named the driver's distraction as the probable cause and Uber's inadequate safety culture as a contributing factor.</p>
             <ul class="sources">
               <li>National Transportation Safety Board. <a href="https://ntsb.gov/investigations/accidentreports/reports/har1903.pdf" target="_blank" rel="noopener"><i>Collision Between Vehicle Controlled by Developmental Automated Driving System and Pedestrian, Tempe, Arizona, March 18, 2018</i></a>. Highway Accident Report NTSB/HAR-19/03, 19 Nov. 2019.</li>
               <li>National Transportation Safety Board. <a href="https://www.ntsb.gov/investigations/Pages/HWY18MH010.aspx" target="_blank" rel="noopener">Investigation HWY18MH010 (summary page)</a>.</li>

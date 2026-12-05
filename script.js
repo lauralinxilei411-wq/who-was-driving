@@ -3,7 +3,15 @@
 // ---------- Timings (seconds) ----------
 const DRIVE_SECONDS = 25;
 const NOTIF_TIMES = [6, 12, 18];
-const ALERT_SECONDS = 1.5;      // warning the driver gets in the crash
+const ALERT_SECONDS = 1.2;      // warning the driver gets in the crash
+const AEB_SECONDS = 1.2;        // the system sees a collision coming this long before impact
+// What the car's display shows before impact (seconds before impact), as in the real 2018 crash
+const DETECTIONS = [
+  { before: 5.6, label: 'Unknown object' },
+  { before: 4.0, label: 'Vehicle' },
+  { before: 2.6, label: 'Bicycle' },
+];
+const SPEED_MPH = 40;
 const STOP_THRESHOLD = 0.2;     // reaction needed to stop in time
 const T2_CALM = 2;              // second test: calm driving before the alert
 const T2_WARNING = 6;           // second test: warning time before impact
@@ -106,6 +114,13 @@ const Sound = {
   },
   beep() { this.tone(1180, 0.14, 'square', 0.09); },
   ping() { this.tone(988, 0.09, 'sine', 0.05); this.tone(1319, 0.14, 'sine', 0.05, 0.09); },
+  // Takeover request: a two-tone chime repeated through the alert
+  takeover(seconds) {
+    for (let s = 0; s + 0.24 <= seconds + 0.01; s += 0.3) {
+      this.tone(1046, 0.11, 'sine', 0.13, s);
+      this.tone(1397, 0.12, 'sine', 0.13, s + 0.12);
+    }
+  },
   chime() { this.tone(660, 0.16, 'triangle', 0.08); this.tone(880, 0.22, 'triangle', 0.08, 0.16); },
   rewind() {
     if (!this.ctx) return;
@@ -257,7 +272,6 @@ function startDrive() {
   state.reactionTime = null;
 
   const notifs = document.getElementById('notifs');
-  const dash = document.getElementById('dash1');
   const ped = document.querySelector('#road1 .ped');
   notifs.innerHTML = '';
   document.getElementById('takeover').classList.add('hidden');
@@ -269,17 +283,18 @@ function startDrive() {
   road1.start(ROAD_SPEED);
   Sound.startHum();
 
-  // Dashboard "All clear" refreshes every few seconds
-  let clock = 0;
-  dash.textContent = 'All clear · checked 10:00:00 p.m.';
-  every(() => {
-    clock += 3;
-    const s = String(clock % 60).padStart(2, '0');
-    const m = String(Math.floor(clock / 60)).padStart(2, '0');
-    dash.textContent = `All clear · checked 10:${m}:${s} p.m.`;
-    dash.classList.add('flash');
-    later(() => dash.classList.remove('flash'), 400);
-  }, 3000);
+  // Driver-assist display: the car sees something ahead and keeps relabeling it.
+  // No sound while this happens; the only warning is the takeover alert.
+  const cluster = document.getElementById('cluster1');
+  const obj = document.querySelector('#viz1 .viz-obj');
+  cluster.classList.remove('stopped');
+  document.getElementById('speed1').textContent = SPEED_MPH;
+  resetVizObject(obj);
+  const impact = DRIVE_SECONDS + ALERT_SECONDS;
+  DETECTIONS.forEach((d, i) => later(() => {
+    if (i === 0) moveVizObject(obj, d.before, { left: '40%', top: '8%' }, { left: '62%', top: '64%' });
+    setVizLabel(obj, d.label);
+  }, (impact - d.before) * 1000));
 
   NOTIF_TIMES.forEach((t, i) => later(() => addNotification(i), t * 1000));
   later(startAlert, DRIVE_SECONDS * 1000);
@@ -319,6 +334,34 @@ document.getElementById('msg-close').addEventListener('click', () => {
   document.getElementById('msg-modal').classList.add('hidden');
 });
 
+// Small top-down display helpers
+function resetVizObject(obj) {
+  obj.classList.add('hidden');
+  obj.classList.remove('relabel');
+  obj.style.transition = 'none';
+  obj.style.left = ''; obj.style.top = '';
+}
+function moveVizObject(obj, seconds, from, to) {
+  obj.style.transition = 'none';
+  obj.style.left = from.left; obj.style.top = from.top;
+  obj.classList.remove('hidden');
+  void obj.offsetWidth;
+  obj.style.transition = `left ${seconds}s linear, top ${seconds}s linear`;
+  obj.style.left = to.left; obj.style.top = to.top;
+}
+function setVizLabel(obj, label) {
+  obj.querySelector('span').textContent = label;
+  obj.classList.remove('relabel');
+  void obj.offsetWidth;
+  obj.classList.add('relabel');
+}
+function freezeVizObject(obj) {
+  const cs = getComputedStyle(obj);
+  const left = cs.left, top = cs.top;
+  obj.style.transition = 'none';
+  obj.style.left = left; obj.style.top = top;
+}
+
 // ---------- Screen 4: the alert ----------
 function startAlert() {
   document.getElementById('msg-modal').classList.add('hidden');
@@ -336,8 +379,8 @@ function startAlert() {
   ped.style.transition = `top ${ALERT_SECONDS}s linear`;
   ped.style.top = '64%';
 
-  // Sharp beeps through the 1.5 seconds
-  if (Sound.ready()) [0, 0.5, 1.0].forEach(s => Sound.tone(1180, 0.14, 'square', 0.09, s));
+  // Repeated takeover chime through the whole alert
+  if (Sound.ready()) Sound.takeover(ALERT_SECONDS);
 
   takeover.classList.remove('hidden');
   fill.style.transition = 'none';
@@ -369,6 +412,8 @@ function endAlert() {
   const screen = document.getElementById('s3');
   document.getElementById('takeover').classList.add('hidden');
   document.querySelector('#road1 .ped').classList.add('hidden');   // never show the impact itself
+  document.getElementById('cluster1').classList.add('stopped');
+  document.querySelector('#viz1 .viz-obj').classList.add('hidden');
   Sound.stopHum(0);                     // cut to silence
   if (!stopped) {
     if (!reducedMotion()) screen.classList.add('shake');
@@ -434,6 +479,9 @@ function enterTest2() {
   ped.style.top = '5%';
   ped.style.left = '70%';
   ped.style.opacity = '';
+  document.getElementById('cluster2').classList.remove('stopped');
+  document.getElementById('speed2').textContent = SPEED_MPH;
+  resetVizObject(document.querySelector('#viz2 .viz-obj'));
 }
 
 document.getElementById('t2-start').addEventListener('click', () => {
@@ -454,6 +502,10 @@ function startAlert2() {
   brake.textContent = 'BRAKE';
 
   if (Sound.ready()) Sound.chime();
+  const obj = document.querySelector('#viz2 .viz-obj');
+  const speedEl = document.getElementById('speed2');
+  moveVizObject(obj, T2_WARNING, { left: '40%', top: '8%' }, { left: '62%', top: '64%' });
+  setVizLabel(obj, 'Pedestrian');
 
   // The car shows what it sees far ahead; she gets closer while the car slows itself
   ped.classList.remove('hidden');
@@ -468,6 +520,7 @@ function startAlert2() {
   const tick = every(() => {
     const elapsed = (performance.now() - t0) / 1000;
     road2.speed = ROAD_SPEED * Math.max(0.35, 1 - elapsed / T2_WARNING); // car slows by itself
+    speedEl.textContent = Math.round(SPEED_MPH * road2.speed / ROAD_SPEED);
     const left = Math.max(0, T2_WARNING - elapsed);
     status.textContent = `Car is slowing down · Impact in ${left.toFixed(1)} s`;
   }, 100);
@@ -485,12 +538,19 @@ function startAlert2() {
     ped.style.transition = 'none';
     ped.style.top = top;
     Sound.stopHum(1.2);
-    const slow = every(() => { road2.speed *= 0.6; if (road2.speed < 5) { road2.speed = 0; clearInterval(slow); } }, 100);
+    freezeVizObject(obj);
+    const slow = every(() => {
+      road2.speed *= 0.6;
+      if (road2.speed < 5) { road2.speed = 0; clearInterval(slow); document.getElementById('cluster2').classList.add('stopped'); }
+      speedEl.textContent = Math.round(SPEED_MPH * road2.speed / ROAD_SPEED);
+    }, 100);
     later(() => {
       ped.classList.remove('detected');
       ped.style.transition = 'left 1.6s ease-in-out, opacity .6s 1.2s';
       ped.style.left = '104%';
       ped.style.opacity = '0';
+      obj.style.transition = 'left 1.6s ease-in-out, opacity .6s 1s';
+      obj.style.left = '104%';
     }, 500);
     later(() => {
       ped.style.opacity = '';
@@ -505,7 +565,7 @@ function startAlert2() {
   activeBrake = () => stopCar(true);
   brake.onclick = activeBrake;
   // Emergency braking is ON: if the driver never brakes, the car stops itself.
-  later(() => stopCar(false), (T2_WARNING - 1.5) * 1000);
+  later(() => stopCar(false), (T2_WARNING - AEB_SECONDS) * 1000);
 }
 
 // ---------- Screen 10b: two different questions ----------
@@ -527,7 +587,7 @@ function evidenceFor(key) {
   const n = state.messagesOpened;
   if (key === 'driver') return [
     { text: '<b>Yes</b> – her job was to watch the road.', score: 1 },
-    { text: '<b>Only partly</b> – she had 1.5 seconds.', src: "Evidence 1: The car's log", score: 0.5 },
+    { text: '<b>Only partly</b> – she had about 1.2 seconds.', src: "Evidence 1: The car's log", score: 0.5 },
     n > 0
       ? { text: `<b>No</b> – she looked at her phone. So did you, ${n === 1 ? 'once' : n + ' times'}.`, score: 1 }
       : { text: '<b>Police say no.</b> You never looked away, and you still crashed.', score: 0.5 },
@@ -540,7 +600,7 @@ function evidenceFor(key) {
   return [
     { text: '<b>Yes</b> – they turned off emergency braking.', src: 'Evidence 2: The meeting note', score: 1 },
     { text: '<b>Yes</b> – keep it on, check on drivers, shorter shifts.', score: 1 },
-    { text: '<b>No</b> – they built a plan that depended on a tired person reacting in 1.5 seconds.', score: 1 },
+    { text: '<b>No</b> – they built a plan that depended on a tired person reacting in about 1.2 seconds.', score: 1 },
   ];
 }
 
